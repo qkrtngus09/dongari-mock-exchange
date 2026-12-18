@@ -300,6 +300,7 @@ function render(){
   }else{$("stockPrice").textContent="-";$("stockSub").textContent="종목이 없습니다"}
   $("holdingTotal").textContent=held.length+"종목";
   $("holdings").innerHTML=held.length?held.map(x=>`<div class="holding-row"><strong>${escapeHtml(x.name)}</strong><span>${holdings[x.id]}주</span><span>${won(holdings[x.id]*priceOf(x.id))}</span></div>`).join(""):'<div class="empty">보유 주식이 없습니다.</div>';
+    $("holdings").innerHTML=held.length?held.map(x=>{const c=(account.costs||{})[x.id];const avg=c&&c.qty>0?c.total/c.qty:0;const cur=priceOf(x.id);const rate=avg>0?(cur-avg)/avg*100:null;const sub=rate===null?"":`<small style="display:block;font-size:12px;color:${rate>=0?"#ff6b81":"#4da3ff"}">평균 ${won(Math.round(avg))} · ${rate>=0?"+":""}${rate.toFixed(2)}%</small>`;return `<div class="holding-row"><strong>${escapeHtml(x.name)}</strong><span>${holdings[x.id]}주</span><span>${won(holdings[x.id]*cur)}${sub}</span></div>`}).join(""):'<div class="empty">보유 주식이 없습니다.</div>';
   const tr=account.trades||[];
   $("history").innerHTML=tr.length?tr.slice(0,10).map(h=>`<div class="history-row"><span>${escapeHtml(h.name)}</span><span class="${h.type==="매수"?"negative":"positive"}">${h.type} ${h.qty}주</span><span>${won(h.price*h.qty)}</span></div>`).join(""):'<div class="empty">아직 거래 내역이 없습니다.</div>';
   renderNews();renderRanking();drawChart();
