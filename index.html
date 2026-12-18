@@ -409,7 +409,7 @@ $("newsBtn").onclick=async()=>{
 };
 
 $("resetAllBtn").onclick=async()=>{
-  if(!confirm("정말 전체 기록을 리셋할까요?\n모든 회원의 현금이 100만 원으로 돌아가고 보유 주식과 거래 내역이 삭제됩니다."))return;
+  if(!confirm("정말 전체 기록을 리셋할까요?\n운영자 계정(트렌드경제)만 남기고, 일반 회원 계정(닉네임, PIN)과 모든 회원의 보유 주식, 거래 내역, 뉴스가 삭제됩니다. 운영자 현금은 100만 원으로 돌아갑니다."))return;
   if(!confirm("마지막 확인입니다. 되돌릴 수 없어요. 진행할까요?"))return;
   if(busy)return;busy=true;adminMsg("리셋 중...");
   try{
