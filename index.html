@@ -106,6 +106,7 @@
         <div class="field"><label for="newsDecay">복귀 시간 (분)</label><input id="newsDecay" type="number" inputmode="decimal" step="0.5" min="0" value="10"></div>
       </div>
       <button class="buy wide" id="newsBtn">뉴스 발표</button>
+      <button class="buy wide" id="randomNewsBtn" type="button">랜덤 뉴스 발표</button>
       <p id="newsMsg" class="small" style="margin-top:10px"></p>
       <div class="label" style="margin-top:14px">최근 뉴스 관리 (진행 중인 뉴스는 취소 가능)</div>
       <div id="adminNewsList"></div>
@@ -407,7 +408,59 @@ $("newsBtn").onclick=async()=>{
     if(e.status===401){logout();$("authErr").textContent="다시 로그인해 주세요."}else newsMsg(e.message);
   }
   busy=false;
+  };
+/* ===== 랜덤 뉴스 재료 시작 ===== */
+const RANDOM_NEWS={
+  up:[
+    "{종목}, 신제품 출시로 시장 기대감 상승",
+    "{종목}, 해외 대형 계약 체결 소식",
+    "{종목}, 예상보다 높은 분기 실적 발표",
+    "{종목}, 정부 지원 사업 대상 선정",
+    "{종목}, 새 공장 준공으로 생산량 확대"
+  ],
+  down:[
+    "{종목}, 주력 제품 결함 논란으로 판매 부진",
+    "{종목}, 예상보다 낮은 분기 실적 발표",
+    "{종목}, 대표 관련 구설수로 신뢰도 하락",
+    "{종목}, 원자재 가격 급등으로 수익성 악화",
+    "{종목}, 해외 수출 규제 강화로 타격"
+  ]
 };
+function randomBetween(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pickRandomNews(){
+  if(!STOCKS.length)return null;
+  const stock=STOCKS[Math.floor(Math.random()*STOCKS.length)];
+  const dir=Math.random()<0.5?"up":"down";
+  const list=RANDOM_NEWS[dir];
+  const headline=list[Math.floor(Math.random()*list.length)].replace("{종목}",stock.name);
+  const pctAbs=randomBetween(3,15);
+  return {
+    stock:stock,
+    headline:headline,
+    pct:dir==="down"?-pctAbs:pctAbs,
+    ramp:randomBetween(1,3)*60,
+    hold:randomBetween(3,10)*60,
+    decay:randomBetween(3,10)*60
+  };
+}
+/* ===== 랜덤 뉴스 재료 끝 ===== */
+  /* ===== 랜덤 뉴스 버튼 시작 ===== */
+$("randomNewsBtn").onclick=async()=>{
+  const n=pickRandomNews();
+  if(!n){newsMsg("종목이 없어서 발표할 수 없습니다.");return}
+  const ok=confirm("다음 랜덤 뉴스를 지금 발표할까요?\n\n대상: "+n.stock.name+"\n문구: "+n.headline+"\n변동률: "+(n.pct>0?"+":"")+n.pct+"%\n반영 "+(n.ramp/60)+"분 · 유지 "+(n.hold/60)+"분 · 복귀 "+(n.decay/60)+"분");
+  if(!ok)return;
+  if(busy)return;busy=true;newsMsg("발표 중...");
+  try{
+    await api({action:"admin_news_add",token,headline:n.headline,body:"",pct:n.pct,ramp_sec:n.ramp,hold_sec:n.hold,decay_sec:n.decay,target_ids:[n.stock.id]});
+    newsMsg("랜덤 뉴스를 발표했습니다. 모든 회원 화면에 곧 반영됩니다.");
+    render();renderAdmin();loadRanking();
+  }catch(e){
+    if(e.status===401){logout();$("authErr").textContent="다시 로그인해 주세요."}else newsMsg(e.message);
+  }
+    busy=false;
+};
+/* ===== 랜덤 뉴스 버튼 끝 ===== */
 
 $("resetAllBtn").onclick=async()=>{
   if(!confirm("정말 전체 기록을 리셋할까요?\n운영자 계정(트렌드경제)만 남기고, 일반 회원 계정(닉네임, PIN)과 모든 회원의 보유 주식, 거래 내역, 뉴스가 삭제됩니다. 운영자 현금은 100만 원으로 돌아갑니다."))return;
