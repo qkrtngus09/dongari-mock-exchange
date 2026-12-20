@@ -507,6 +507,37 @@ setInterval(()=>{if(token)render()},3000);
 setInterval(()=>{if(token)loadRanking()},15000);
 setInterval(()=>{if(token)refreshStocks()},10000);
 window.addEventListener("resize",()=>{if(token)drawChart()});
+    (function(){
+  const bar=document.createElement("div");
+  bar.id="quickBar";
+  bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:900;display:none;padding:10px 12px;background:#121d30;border-top:1px solid #283750;box-shadow:0 -4px 16px rgba(0,0,0,.4)";
+  bar.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b id="qbName" style="color:#fff"></b><button id="qbClose" style="background:none;border:0;color:#9fb0c8;font-size:20px">✕</button></div>'
+    +'<div style="display:flex;gap:8px;align-items:center"><input id="qbQty" type="number" min="1" step="1" value="1" inputmode="numeric" style="width:90px;padding:10px;border-radius:8px;border:1px solid #283750;background:#0b1220;color:#fff;font-size:16px"><button class="buy" id="qbBuy" style="flex:1">매수</button><button class="sell" id="qbSell" style="flex:1">매도</button></div>'
+    +'<div id="qbMsg" style="margin-top:6px;font-size:12px;color:#9fb0c8;min-height:16px"></div>';
+  document.body.appendChild(bar);
+  const q=id=>document.getElementById(id);
+  function refresh(){
+    if(!selected||bar.style.display==="none")return;
+    const s=findStock(selected);
+    if(s)q("qbName").textContent=s.name+" · "+priceOf(selected).toLocaleString()+"원";
+  }
+  async function go(type){
+    q(type==="buy"?"buyQty":"sellQty").value=q("qbQty").value;
+    await trade(type);
+    q("qbMsg").textContent=q("tradeMessage").textContent;
+  }
+  q("qbBuy").onclick=()=>go("buy");
+  q("qbSell").onclick=()=>go("sell");
+  q("qbClose").onclick=()=>{bar.style.display="none";document.body.style.paddingBottom=""};
+  q("holdings").addEventListener("click",e=>{
+    if(!e.target.closest(".holding-row"))return;
+    bar.style.display="block";
+    document.body.style.paddingBottom="130px";
+    q("qbMsg").textContent="";
+    refresh();
+  });
+  setInterval(refresh,1000);
+})();
 init();(function(){const w=document.querySelector(".chart-wrap");if(!w)return;const b=document.createElement("button");b.type="button";b.className="chart-close";b.textContent="닫기";w.appendChild(b);w.onclick=function(e){if(!w.classList.contains("zoom")){w.classList.add("zoom");setTimeout(drawChart,50)}else if(e.target===b){w.classList.remove("zoom");setTimeout(drawChart,50)}};})();
 </script>
 </body>
