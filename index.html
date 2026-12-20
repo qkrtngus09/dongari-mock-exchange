@@ -106,7 +106,7 @@
         <div class="field"><label for="newsDecay">복귀 시간 (분)</label><input id="newsDecay" type="number" inputmode="decimal" step="0.5" min="0" value="10"></div>
       </div>
       <button class="buy wide" id="newsBtn">뉴스 발표</button>
-      <button class="buy wide" id="randomNewsBtn" type="button">랜덤 뉴스 발표</button>
+      <button class="buy wide" id="randomNewsBtn" style="margin-top:12px" type="button">랜덤 뉴스 발표</button>
       <p id="newsMsg" class="small" style="margin-top:10px"></p>
       <div class="label" style="margin-top:14px">최근 뉴스 관리 (진행 중인 뉴스는 취소 가능)</div>
       <div id="adminNewsList"></div>
@@ -412,6 +412,16 @@ $("newsBtn").onclick=async()=>{
 /* ===== 랜덤 뉴스 재료 시작 ===== */
 const RANDOM_NEWS={
   up:[
+    "{종목}, 인기 인플루언서 제품 추천으로 주문 폭주",
+"{종목}, 대형 투자사가 지분 확대 소식",
+"{종목}, 신규 서비스 가입자 100만 명 돌파",
+"{종목}, 업계 최초 신기술 특허 취득",
+"{종목}, 동아리 박람회 최우수 부스로 선정",
+"{종목}, 해외 유명 기업과 공동 개발 협약",
+"{종목}, 3분기 연속 최대 매출 기록",
+"{종목}, 배당 확대 발표로 투자자 관심 집중",
+"{종목}, 신규 브랜드 론칭 첫날 완판",
+"{종목}, 주요 경쟁사 철수로 시장 점유율 상승",
     "{종목}, 신제품 출시로 시장 기대감 상승",
     "{종목}, 해외 대형 계약 체결 소식",
     "{종목}, 예상보다 높은 분기 실적 발표",
@@ -419,6 +429,16 @@ const RANDOM_NEWS={
     "{종목}, 새 공장 준공으로 생산량 확대"
   ],
   down:[
+    "{종목}, 주요 거래처 계약 해지 소식에 투자자 우려",
+"{종목}, 신제품 출시 일정 무기한 연기",
+"{종목}, 대규모 리콜 발표로 이미지 타격",
+"{종목}, 핵심 개발진 대거 이탈 소식",
+"{종목}, 경쟁사 신제품에 밀려 점유율 하락",
+"{종목}, 서비스 접속 장애로 이용자 불만 폭주",
+"{종목}, 분기 적자 전환 발표",
+"{종목}, 주요 주주 지분 매각 소식",
+"{종목}, 환율 급변동으로 수출 채산성 악화",
+"{종목}, 소비 심리 위축으로 매출 둔화",
     "{종목}, 주력 제품 결함 논란으로 판매 부진",
     "{종목}, 예상보다 낮은 분기 실적 발표",
     "{종목}, 대표 관련 구설수로 신뢰도 하락",
