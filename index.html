@@ -217,7 +217,7 @@ async function trade(type){
   if(!Number.isInteger(qty)||qty<1){$("tradeMessage").textContent="수량은 1주 이상의 정수로 입력해 주세요.";return}
   busy=true;$("tradeMessage").textContent="거래 처리 중...";
   try{
-    const d=await api({action:"trade",token,stockId:selected,qty,type});
+    const d=await api({action:"trade",token,stockId:selected,qty,type,expectedPrice:priceAt(STOCKS.find(s=>s.id===selected),now())});
     account=d.account;
     $("tradeMessage").textContent=`${d.name} ${qty}주 ${type==="buy"?"매수":"매도"} 완료 · ${won(qty*d.price)} (체결가 ${won(d.price)})`;
     render();loadRanking();
