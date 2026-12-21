@@ -203,12 +203,26 @@ function logout(){token="";nickname="";isAdmin=false;try{localStorage.removeItem
 $("logoutBtn").onclick=logout;
 
 async function loadRanking(){try{const d=await api({action:"ranking"});rankingData=d.ranking||[];renderRanking()}catch(e){}}
+let delistKey="";
+function showDelistings(list){
+  let box=$("delistBanner");
+  if(!box){box=document.createElement("div");box.id="delistBanner";$("newsBanner").before(box)}
+  box.className="newsbar down"+(list.length?"":" hidden");
+  setHtml(box,list.map(x=>`<div>⚠️ 상장폐지 · ${escapeHtml(x.name)} (거래 불가)${x.mine?" — 보유하던 주식이 휴지조각이 되었습니다.":""}</div>`).join(""));
+}
 async function refreshStocks(){
   try{
     const before=JSON.stringify([STOCKS,NEWS]);
-    const d=await api({action:"stocks"});
+    const d=await api({action:"stocks",token});
     applyStocks(d.stocks);
     if(JSON.stringify([STOCKS,NEWS])!==before){render();renderAdmin()}
+    const list=d.delistings||[];
+    showDelistings(list);
+    const key=list.map(x=>x.id).join();
+    if(key!==delistKey){
+      const me=await api({action:"me",token});
+      account=me.account;delistKey=key;render();loadRanking();
+    }
   }catch(e){}
 }
 
