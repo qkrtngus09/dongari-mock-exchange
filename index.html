@@ -151,7 +151,7 @@ const STABLE_TAU=25;
 function stableTrend(id,tMs){const m=Math.max(0,(tMs-STABLE_START)/60000);return STABLE[id]*(1-Math.exp(-m/STABLE_TAU))}
 function priceAt(s,tMs,news=NEWS){
   const k=s.seed,t=tMs/1000*3,b=Math.floor(tMs/8000);
-  const w=0.10*Math.sin(t/(600+k*130)+k*1.7)+0.06*Math.sin(t/(170+k*41)+k*0.9)+0.03*Math.sin(t/(37+k*7)+k*2.3)+0.012*noise(k,b);const v=STABLE[s.id]===undefined?1+w:1+stableTrend(s.id,tMs)+w*0.25;
+  const w=0.10*Math.sin(t/(600+k*130)+k*1.7)+0.06*Math.sin(t/(170+k*41)+k*0.9)+0.03*Math.sin(t/(37+k*7)+k*2.3)+0.012*noise(k,b);const v=STABLE[s.id]===undefined?1+w*0.5:1+stableTrend(s.id,tMs)+w*0.25;
   const nf=news.length?newsFactor(s.id,tMs,news):1;
   return Math.max(500,Math.round((s.base*v*nf)/100)*100);
 }
