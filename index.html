@@ -146,7 +146,7 @@ function newsFactor(id,tMs,news){
   return f;
 }
     const STABLE={hb:0.15,sh:0.17,ss:0.17};
-const STABLE_START=Date.parse("2026-12-20T19:50:00+09:00");
+let STABLE_START=Date.parse("2026-12-20T19:50:00+09:00");
 const STABLE_TAU=25;
 function stableTrend(id,tMs){const m=Math.max(0,(tMs-STABLE_START)/60000);return STABLE[id]*(1-Math.exp(-m/STABLE_TAU))}
 function priceAt(s,tMs,news=NEWS){
@@ -167,6 +167,7 @@ async function api(body){
   let d={};try{d=await r.json()}catch(e){}
   if(d.serverTime)offset=d.serverTime-Date.now();
   if(Array.isArray(d.news))NEWS=d.news;
+  if(d.stableStart)STABLE_START=d.stableStart;
   if(!r.ok)throw Object.assign(new Error(d.error||"서버 오류"),{status:r.status});
   return d;
 }
