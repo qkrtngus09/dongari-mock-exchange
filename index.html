@@ -469,7 +469,37 @@ function pickRandomNews(){
   };
 }
 /* ===== 랜덤 뉴스 재료 끝 ===== */
-  /* ===== 랜덤 뉴스 버튼 시작 ===== */
+{
+  const b=document.createElement("button");
+  b.type="button";
+  b.id="autoNewsBtn";
+  b.className=$("randomNewsBtn").className;
+  b.style.marginTop="8px";
+  b.textContent="자동 뉴스: 확인 중";
+  $("randomNewsBtn").after(b);
+  let state="";
+  const send=async value=>{
+    try{
+      const d=await api({action:"admin_auto_news",token,value});
+      state=d.value;
+      b.textContent=state==="on"?"자동 뉴스: 켜짐 (누르면 끄기)":"자동 뉴스: 꺼짐 (누르면 켜기)";
+      return true;
+    }catch(e){
+      if(e.status===401){logout();$("authErr").textContent="다시 로그인해 주세요."}else newsMsg(e.message);
+      return false;
+    }
+  };
+  new IntersectionObserver(list=>{if(list[0].isIntersecting)send()}).observe(b);
+  b.onclick=async()=>{
+    if(!state){await send();return}
+    const next=state==="on"?"off":"on";
+    if(!confirm(next==="on"?"자동 뉴스를 켤까요? 3분마다 발표됩니다.":"자동 뉴스를 끌까요?"))return;
+    b.disabled=true;
+    if(await send(next))newsMsg(next==="on"?"자동 뉴스를 켰습니다.":"자동 뉴스를 껐습니다.");
+    b.disabled=false;
+  };
+}
+    /* ===== 랜덤 뉴스 버튼 시작 ===== */
 $("randomNewsBtn").onclick=async()=>{
   const n=pickRandomNews();
   if(!n){newsMsg("종목이 없어서 발표할 수 없습니다.");return}
