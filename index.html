@@ -587,7 +587,7 @@ async function init(){
   }
 }
 setInterval(()=>{if(token)render()},3000);
-setInterval(()=>{if(token)loadRanking()},15000);
+setInterval(()=>{if(token)loadRanking()},5000);
 setInterval(()=>{if(token)refreshStocks()},10000);
 window.addEventListener("resize",()=>{if(token)drawChart()});
     (function(){
