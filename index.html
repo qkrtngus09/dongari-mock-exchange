@@ -198,7 +198,7 @@ async function doAuth(){
 $("authBtn").onclick=doAuth;
 $("pin").addEventListener("keydown",e=>{if(e.key==="Enter")doAuth()});
 
-function enter(){$("loginWrap").classList.add("hidden");$("nickShow").textContent=nickname;$("adminCard").classList.toggle("hidden",!isAdmin);render();renderAdmin();loadRanking()}
+function enter(){$("loginWrap").classList.add("hidden");$("nickShow").textContent=nickname;$("adminCard").classList.toggle("hidden",!isAdmin);render();renderAdmin();loadRanking();refreshStocks().then(render)}
 function logout(){token="";nickname="";isAdmin=false;try{localStorage.removeItem("clubToken")}catch(e){}$("loginWrap").classList.remove("hidden");setMode("login")}
 $("logoutBtn").onclick=logout;
 
