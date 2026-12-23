@@ -542,7 +542,7 @@ function pickRandomNews(){
   b.onclick=async()=>{
     if(!state){await send();return}
     const next=state==="on"?"off":"on";
-    if(!confirm(next==="on"?"자동 뉴스를 켤까요? 3분마다 발표됩니다.":"자동 뉴스를 끌까요?"))return;
+    if(!confirm(next==="on"?"자동 뉴스를 켤까요? 종목 3분, 업종 5분마다 발표됩니다.":"자동 뉴스를 끌까요?"))return;
     b.disabled=true;
     if(await send(next))newsMsg(next==="on"?"자동 뉴스를 켰습니다.":"자동 뉴스를 껐습니다.");
     b.disabled=false;
