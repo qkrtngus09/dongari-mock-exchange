@@ -680,5 +680,277 @@ init();(function(){const w=document.querySelector(".chart-wrap");if(!w)return;co
   };
 })();
 /* ===== 업종 기능 끝 ===== */
-</script></body>
+</script>
+<style>
+#allStockBoard {
+  background:linear-gradient(145deg,#142b40,#0b1728);
+  border:1px solid #38e0b2;
+  border-radius:20px;
+  padding:18px;
+  margin-bottom:14px;
+}
+#allStockBoard .board-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:15px;
+}
+#allStockBoard .board-live {
+  color:#38e0b2;
+  font-size:12px;
+  font-weight:900;
+}
+#allStockBoard .board-name {
+  font-size:23px;
+  font-weight:900;
+  margin:12px 0 5px;
+}
+#allStockBoard .board-price {
+  font-size:34px;
+  font-weight:950;
+  margin:8px 0;
+}
+#allStockBoard .board-chart {
+  height:190px;
+  margin:12px 0;
+}
+#allStockBoard .board-chart canvas {
+  width:100%;
+  height:100%;
+}
+#allStockBoard .board-controls {
+  display:flex;
+  gap:8px;
+  margin-top:12px;
+}
+#allStockBoard .board-controls button {
+  flex:1;
+  background:#223750;
+  color:white;
+  padding:12px 5px;
+  font-size:13px;
+}
+#allStockBoard .board-controls .board-pause {
+  background:#176052;
+}
+#allStockBoard .board-count {
+  color:#93a4bd;
+  font-size:12px;
+}
+@media(max-width:450px) {
+  #allStockBoard .board-price {font-size:29px}
+  #allStockBoard .board-name {font-size:20px}
+  #allStockBoard .board-chart {height:160px}
+}
+</style>
+
+<script>
+(function(){
+  if(document.getElementById("allStockBoard"))return;
+
+  const main=document.querySelector("main");
+  if(!main)return;
+
+  main.insertAdjacentHTML("afterbegin",`
+    <section class="card" id="allStockBoard">
+      <div class="board-top">
+        <div>
+          <div class="eyebrow">TREND ECONOMY · MARKET BOARD</div>
+          <h2 style="font-size:19px;margin:5px 0">전체 종목 전광판</h2>
+        </div>
+        <span class="board-live">● LIVE</span>
+      </div>
+
+      <div class="board-count" id="boardCount">종목 확인 중...</div>
+      <div class="board-name" id="boardName">종목 확인 중</div>
+      <div class="board-price" id="boardPrice">₩0</div>
+      <div id="boardChange" class="positive">+0.00%</div>
+
+      <div class="board-chart">
+        <canvas id="boardChart"></canvas>
+      </div>
+
+      <div style="display:flex;justify-content:space-between">
+        <span class="small">현재 종목 주가 차트</span>
+        <span class="small" id="boardTimer">6초 후 다음 종목</span>
+      </div>
+
+      <div class="board-controls">
+        <button type="button" id="boardPrev">◀ 이전</button>
+        <button type="button" class="board-pause" id="boardPause">Ⅱ 일시정지</button>
+        <button type="button" id="boardNext">다음 ▶</button>
+      </div>
+    </section>
+  `);
+
+  let index=0;
+  let remaining=6;
+  let paused=false;
+  let currentId="";
+
+  const el=id=>document.getElementById(id);
+  const getList=()=>STOCKS.filter(s=>s.active!==false);
+
+  function sync(){
+    const list=getList();
+
+    if(!list.length){
+      currentId="";
+      index=0;
+      return list;
+    }
+
+    const oldIndex=list.findIndex(s=>s.id===currentId);
+
+    if(oldIndex>=0){
+      index=oldIndex;
+    }else{
+      index=Math.min(index,list.length-1);
+      currentId=list[index].id;
+      remaining=6;
+    }
+
+    return list;
+  }
+
+  function drawBoardChart(stock){
+    const canvas=el("boardChart");
+    const ctx=canvas.getContext("2d");
+    const rect=canvas.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+
+    const dpr=window.devicePixelRatio||1;
+    canvas.width=Math.round(rect.width*dpr);
+    canvas.height=Math.round(rect.height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    const w=rect.width;
+    const h=rect.height;
+    const values=[];
+
+    for(let i=30;i>=0;i--){
+      values.push(priceAt(stock,now()-i*20000));
+    }
+
+    const min=Math.min(...values)*0.985;
+    const max=Math.max(...values)*1.015;
+    const range=max-min||1;
+
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle="#283750";
+    ctx.lineWidth=1;
+
+    for(let i=0;i<4;i++){
+      const y=10+(h-20)*i/3;
+      ctx.beginPath();
+      ctx.moveTo(5,y);
+      ctx.lineTo(w-5,y);
+      ctx.stroke();
+    }
+
+    const points=values.map((v,i)=>({
+      x:5+i*(w-10)/(values.length-1),
+      y:10+(max-v)/range*(h-20)
+    }));
+
+    const color=stock.color||"#38e0b2";
+
+    ctx.beginPath();
+    points.forEach((p,i)=>{
+      if(i===0)ctx.moveTo(p.x,p.y);
+      else ctx.lineTo(p.x,p.y);
+    });
+
+    ctx.strokeStyle=color;
+    ctx.lineWidth=2.5;
+    ctx.lineJoin="round";
+    ctx.stroke();
+
+    const last=points[points.length-1];
+    ctx.beginPath();
+    ctx.arc(last.x,last.y,4,0,Math.PI*2);
+    ctx.fillStyle=color;
+    ctx.fill();
+  }
+
+  function renderBoard(){
+    const list=sync();
+
+    if(!list.length){
+      el("boardCount").textContent="활성 종목이 없습니다.";
+      el("boardName").textContent="-";
+      el("boardPrice").textContent="-";
+      el("boardChange").textContent="";
+      el("boardTimer").textContent="";
+      const ctx=el("boardChart").getContext("2d");
+      ctx.clearRect(0,0,el("boardChart").width,el("boardChart").height);
+      return;
+    }
+
+    const stock=list[index];
+    const price=priceAt(stock,now());
+    const base=Number(stock.base)||price;
+    const change=(price-base)/base*100;
+
+    el("boardCount").textContent=
+      `종목 ${index+1} / ${list.length} · 자동 순환`;
+
+    el("boardName").textContent=stock.name;
+    el("boardPrice").textContent=won(price);
+
+    el("boardChange").textContent=
+      `${change>=0?"+":""}${change.toFixed(2)}%`;
+
+    el("boardChange").className=
+      change>=0?"positive":"negative";
+
+    el("boardTimer").textContent=
+      paused?"일시정지 중":`${remaining}초 후 다음 종목`;
+
+    el("boardPause").textContent=
+      paused?"▶ 재생":"Ⅱ 일시정지";
+
+    drawBoardChart(stock);
+  }
+
+  function move(step){
+    const list=sync();
+    if(!list.length)return;
+
+    index=(index+step+list.length)%list.length;
+    currentId=list[index].id;
+    remaining=6;
+    renderBoard();
+  }
+
+  el("boardPrev").onclick=()=>move(-1);
+  el("boardNext").onclick=()=>move(1);
+
+  el("boardPause").onclick=()=>{
+    paused=!paused;
+    renderBoard();
+  };
+
+  setInterval(()=>{
+    if(!token)return;
+
+    if(!paused){
+      remaining--;
+
+      if(remaining<=0){
+        move(1);
+        return;
+      }
+    }
+
+    renderBoard();
+  },1000);
+
+  window.addEventListener("resize",renderBoard);
+
+  renderBoard();
+})();
+</script>
+</body>
 </html>
